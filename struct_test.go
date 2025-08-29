@@ -2,6 +2,7 @@ package zog
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 	"time"
 
@@ -381,4 +382,34 @@ func TestStructGetType(t *testing.T) {
 		"field": String(),
 	})
 	assert.Equal(t, zconst.TypeStruct, s.getType())
+}
+
+func TestStructExcludeProcessorsOnError(t *testing.T) {
+	type TestStruct struct {
+		Value string
+	}
+
+	schema := Struct(Shape{
+		"value": String().Required(),
+	}).TestFunc(func(val any, ctx Ctx) bool {
+		ctx.AddIssue(ctx.Issue().SetMessage("issue never reached"))
+		return false
+	}).ExcludeProcessorsOnError()
+
+	var output TestStruct
+	data := map[string]any{}
+
+	errs := schema.Parse(data, &output)
+	assert.NotNil(t, errs)
+	_, ok := errs["value"]
+	assert.True(t, ok, fmt.Sprintf("key %q should exist", "value"))
+	_, ok = errs[zconst.ISSUE_KEY_ROOT]
+	assert.False(t, ok, fmt.Sprintf("key %q should not exist", zconst.ISSUE_KEY_ROOT))
+
+	errs = schema.Validate(&output)
+	assert.NotNil(t, errs)
+	_, ok = errs["value"]
+	assert.True(t, ok, fmt.Sprintf("key %q should exist", "value"))
+	_, ok = errs[zconst.ISSUE_KEY_ROOT]
+	assert.False(t, ok, fmt.Sprintf("key %q should not exist", zconst.ISSUE_KEY_ROOT))
 }

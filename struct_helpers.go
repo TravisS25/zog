@@ -48,9 +48,10 @@ func (v *StructSchema) Merge(other *StructSchema, others ...*StructSchema) *Stru
 // The new schema shares references to the transforms, tests and inner schema.
 func (v *StructSchema) cloneShallow() *StructSchema {
 	new := &StructSchema{
-		processors: v.processors,
-		required:   v.required,
-		schema:     v.schema,
+		processors:               v.processors,
+		required:                 v.required,
+		schema:                   v.schema,
+		excludeProcessorsOnError: v.excludeProcessorsOnError,
 	}
 	return new
 }
@@ -117,4 +118,13 @@ func (v *StructSchema) Extend(schema Shape) *StructSchema {
 	maps.Copy(new.schema, v.schema)
 	maps.Copy(new.schema, schema)
 	return new
+}
+
+// ExcludeProcessorsOnError sets flag that will stop any processors from executing
+// if any error occurs within the struct validation
+//
+// Returns schema with flag set
+func (v *StructSchema) ExcludeProcessorsOnError() *StructSchema {
+	v.excludeProcessorsOnError = true
+	return v
 }
