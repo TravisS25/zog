@@ -394,7 +394,7 @@ func TestStructExcludeProcessorsOnError(t *testing.T) {
 	}).TestFunc(func(val any, ctx Ctx) bool {
 		ctx.AddIssue(ctx.Issue().SetMessage("issue never reached"))
 		return false
-	}).ExcludeProcessorsOnError()
+	}).SkipProcessorsOnError()
 
 	var output TestStruct
 	data := map[string]any{}

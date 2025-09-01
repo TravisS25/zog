@@ -15,8 +15,8 @@ type StructSchema struct {
 	schema     Shape
 	processors []p.ZProcessor[any]
 	// defaultVal     any
-	required                 *p.Test[any]
-	excludeProcessorsOnError bool
+	required              *p.Test[any]
+	skipProcessorsOnError bool
 	// catch          any
 }
 
@@ -115,7 +115,7 @@ func (v *StructSchema) process(ctx *p.SchemaCtx) {
 		subCtx.Path.Pop()
 	}
 
-	if v.excludeProcessorsOnError && !ctx.Errors.IsEmpty() {
+	if v.skipProcessorsOnError && !ctx.Errors.IsEmpty() {
 		return
 	}
 
@@ -185,7 +185,7 @@ func (v *StructSchema) validate(ctx *p.SchemaCtx) {
 		subCtx.Path.Pop()
 	}
 
-	if v.excludeProcessorsOnError && !ctx.Errors.IsEmpty() {
+	if v.skipProcessorsOnError && !ctx.Errors.IsEmpty() {
 		return
 	}
 
